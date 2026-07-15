@@ -1,4 +1,5 @@
-import { Children, createContext, useContext, useState, useEffect } from "react";
+import { Children, createContext, useContext, useState, useEffect, createRef } from "react";
+import { authFetch, getAccessToken } from "../utils/auth";
 
 const CartContext = createContext();
 
@@ -8,75 +9,81 @@ export const CartProvider = ({children}) => {
     const [total, setTotal] = useState(0);
 
     //Fetch Cart from BE
-    const fetchCart= async () => {
+    const fetchCart = async () => {
         try {
-            const res = await fetch(`${BASEURL}/api/cart`)
-            if(!res.ok){
-                throw new error("Failed to fetch cart");
-
-            }
+            const res = await authFetch(`${BASEURL}/api/cart/`);
             const data = await res.json();
-            setCartItems(data.item || [])
+            setCartItems(data.items || []);
             setTotal(data.total || 0);
-
         } catch (error) {
             console.error("Error fetching cart:", error);
         }
-    }
+    };
+
     useEffect(() => {
-        fetchCart();
+        if (getAccessToken()) {
+            fetchCart();
+        }
     }, []);
 
     //Add product to Cart
-    const addtocart = async (product) => {
-        try{
-            await fetch(`${BASEURL}/api/add`, {
-                method:"POST",
-                header:{
+    const addtocart = async (productId) => {
+        try {
+            await authFetch(`${BASEURL}/api/cart/add/`, {
+                method: "POST",
+                headers: {
                     "Content-Type": "application/json",
-            },
-            body: JSON.stringify({productid: productID}),
-        });
-        fetchCart();
+                },
+                body: JSON.stringify({ product_id: productId }),
+            });
+            fetchCart();
         } catch (error) {
             console.error("error adding to cart:", error);
         }
-    
-    }
+    };
+
     //Remove Product from cart
-    const removeFromCart = async (itemID) => {
-        try{
-            await fetch(`${BASEURL}/api/cart/remove`, {
+    const removeFromCart = async (itemId) => {
+        try {
+            await authFetch(`${BASEURL}/api/cart/remove/`, {
                 method: "POST",
-                header: {
-                    "Content-type": "application/json",
+                headers: {
+                    "Content-Type": "application/json",
                 },
-                body: JSON.stringify({itemid: itemID}),
+                body: JSON.stringify({ item_id: itemId }),
             });
             fetchCart();
         } catch (error) {
             console.error("error removing cart:", error);
         }
-    }
-    //Quantity Upate to cart
-    const updateQuantity = async (itemID, quantity) => {
-        try{
-            await fetch(`$(BASEURL)/api/cart/update`, {
-                method:"POST",
-                header:{
-                    "Content-type": "application/json",
+    };
+
+    //Quantity Update to cart
+    const updateQuantity = async (itemId, quantity) => {
+        try {
+            await authFetch(`${BASEURL}/api/cart/update/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
                 },
-                body: JSON.stringify({item_id: itemID, quantity}),
+                body: JSON.stringify({ item_id: itemId, quantity }),
             });
             fetchCart();
-        }  catch (error){
-                console.error("error updating quantity:", error);
+        } catch (error) {
+            console.error("error updating quantity:", error);
         }
     }
-       
+
+    const clearCart =() => {
+        setCartItems ([]);
+        setTotal(0);
+    }
+
     return (
         <CartContext.Provider
-        value={{cartItems, addtocart, removeFromCart, updateQuantity}}>{children}
+            value={{ cartItems, total, addtocart, removeFromCart, updateQuantity, clearCart }}
+        >
+            {children}
         </CartContext.Provider>
     );
 

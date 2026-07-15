@@ -1,0 +1,2 @@
+# Configuration for Pyrefly type checker
+search-path = ["Backend"]

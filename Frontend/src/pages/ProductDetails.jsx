@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useCart } from "../context/cartcontext";
+import { useParams, useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+import { getAccessToken } from "../utils/auth";
 
 
 function ProductDetail() {
@@ -10,6 +11,7 @@ function ProductDetail() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const {addtocart} = useCart();
+    const navigate = useNavigate();
     useEffect(() => {
         if (!id) return;
         fetch(`${BASE_URL}/api/products/${id}`)
@@ -38,6 +40,14 @@ function ProductDetail() {
     if (!product) {
         return <div>No product found</div>;
     }
+
+    const handleAddToCart = () => {
+        if(!getAccessToken()){
+            navigate("/login");
+            return;
+        }
+        addtocart(product.id);
+    }
     return (
         <div className="min-h-screen bg-gray-100 flex justify-center items-center py-10">   
             <div className="bg-white shadow-lg rounded-2xl p-8 max-w-3xl w-full">
@@ -53,7 +63,7 @@ function ProductDetail() {
                         </h1>
                         <p className="text-gray-600 mb-4">{product.description}</p>
                         <p className="text-xl text-green-500 font-bold mb-5">£{product.price}</p>
-                        <button onClick={() => addtocart(product.id)} className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Add to Cart</button>
+                        <button onClick={handleAddToCart} className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Add to Cart</button>
                      
                             <div className="mt-4">
                                 <a
