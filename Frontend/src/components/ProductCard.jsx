@@ -3,15 +3,38 @@ import { Link } from "react-router-dom";
 function ProductCard({ product }) {
     const BASE_URL = import.meta.env.VITE_DJANGO_BASE_URL;
     return (
-        <Link to={`/products/${product.id}`}>
-        <div className="bg-white rounded-xl shadow-md hover:shadow-lg hover:scale-[1.02] transition-transform p-4 cursor-pointer">
-            <img
-                src={`${BASE_URL}${product.image}`}
-                alt={product.name}
-                className="w-full h-48 object-cover rounded-md"
-            />
-            <h2 className="text-xl font-semibold text-gray-800 truncate">{product.name}</h2>
-            <p className="text-gray-600 font-medium">£{product.price}</p>
+        <Link to={`/products/${product.id}`} className="group">
+            <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/50 dark:border-zinc-800/50 overflow-hidden shadow-sm hover:shadow-xl dark:hover:shadow-[0_0_30px_rgba(99,102,241,0.12)] transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
+                {/* Image container */}
+                <div className="relative aspect-square overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                    <img
+                        src={`${BASE_URL}${product.image}`}
+                        alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </div>
+
+                {/* Content */}
+                <div className="p-6 flex flex-col flex-grow justify-between">
+                    <div>
+                        <h2 className="text-lg font-bold text-zinc-800 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200 line-clamp-1">
+                            {product.name}
+                        </h2>
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
+                            {product.description || "Premium quality crafted product."}
+                        </p>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between">
+                        <span className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                            £{product.price}
+                        </span>
+                        <span className="text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full group-hover:bg-indigo-600 group-hover:text-white dark:group-hover:bg-indigo-500 transition-all duration-300">
+                            View Details
+                        </span>
+                    </div>
+                </div>
             </div>
         </Link>
     )
