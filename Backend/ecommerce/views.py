@@ -106,6 +106,10 @@ def create_order(request):
         # Create the Order
         order = Order.objects.create(
             user=request.user,
+            name=name,
+            address=address,
+            phone=phone,
+            payment_method=payment_method,
             total_price=total,
         )
 
@@ -146,3 +150,13 @@ def get_orders(request):
     orders = Order.objects.filter(user=request.user).order_by('-created_at')
     serializer = OrderSerializer(orders, many=True)
     return Response(serializer.data)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_order(request, pk):
+    try:
+        order = Order.objects.get(id=pk, user=request.user)
+        serializer = OrderSerializer(order)
+        return Response(serializer.data)
+    except Order.DoesNotExist:
+        return Response({"error": "Order not found"}, status=404)

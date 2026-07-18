@@ -20,4 +20,5 @@ urlpatterns = [
     path("cart/update/", views.update_cart_quantity),
     path("orders/create/", views.create_order),
     path("orders/", views.get_orders),
+    path("orders/<int:pk>/", views.get_order),
 ]

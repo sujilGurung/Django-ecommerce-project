@@ -95,51 +95,18 @@ function OrderHistory() {
                                     </p>
                                 </div>
 
-                                {/* Order Items */}
-                                <div className="space-y-4">
-                                    {order.items.map((item) => (
-                                        <div
-                                            key={item.id}
-                                            className="flex items-center gap-4"
-                                        >
-                                            {item.product_image && (
-                                                <img
-                                                    src={`${BASE}${item.product_image}`}
-                                                    alt={item.product_name}
-                                                    className="w-16 h-16 object-cover rounded-xl bg-zinc-100 dark:bg-zinc-800 shadow-sm flex-shrink-0"
-                                                />
-                                            )}
-                                            <div className="flex-1 min-w-0">
-                                                <h3 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                                                    {item.product_name}
-                                                </h3>
-                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                                                    Qty: {item.quantity} × £{item.price}
-                                                </p>
-                                            </div>
-                                            <p className="text-sm font-bold text-zinc-900 dark:text-white flex-shrink-0">
-                                                £{(item.quantity * item.price).toFixed(2)}
-                                            </p>
-                                        </div>
-                                    ))}
+                                {/* Order Items Summary */}
+                                <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800/50 flex justify-between items-center">
+                                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                                        {order.items?.length || 0} item{order.items?.length !== 1 ? 's' : ''} in this order
+                                    </p>
+                                    <Link to={`/orders/${order.id}`} className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 transition-colors">
+                                        View Details
+                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </Link>
                                 </div>
-
-                                {/* Shipping Info */}
-                                {order.address && (
-                                    <div className="mt-6 pt-6 border-t border-zinc-100 dark:border-zinc-800/50 flex flex-wrap gap-6 text-sm">
-                                        <div>
-                                            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Ship to</span>
-                                            <p className="text-zinc-700 dark:text-zinc-300 font-medium mt-1">{order.name}</p>
-                                            <p className="text-zinc-500 dark:text-zinc-400">{order.address}</p>
-                                        </div>
-                                        {order.phone && (
-                                            <div>
-                                                <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Phone</span>
-                                                <p className="text-zinc-700 dark:text-zinc-300 font-medium mt-1">{order.phone}</p>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
                             </div>
                         ))}
                     </div>
