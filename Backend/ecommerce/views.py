@@ -1,5 +1,6 @@
 # pyrefly: ignore [missing-import]
 from rest_framework.response import Response
+from django.db.models import Q
 # pyrefly: ignore [missing-import]
 from rest_framework.decorators import api_view, permission_classes
 # pyrefly: ignore [missing-import]
@@ -17,7 +18,19 @@ from .serializers import CategorySerializer, ProductSerializer, CartItemSerializ
 
 @api_view(["GET"])
 def get_products(request):
-    products = Product.objects.all()
+    search = request.GET.get('search', '')
+    category = request.GET.get('category', '')
+
+    products = Product.objects.all().order_by('-created_at')
+
+    if search:
+        products = products.filter(
+            Q(name__icontains=search) | Q(description__icontains=search)
+        )
+    
+    if category:
+        products = products.filter(category__name__iexact=category)
+
     serializer = ProductSerializer(products, many=True)
     return Response(serializer.data)
 

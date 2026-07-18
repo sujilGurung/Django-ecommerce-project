@@ -13,11 +13,18 @@ function ProductCard({ product }) {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    {product.final_price < product.price && (
-                        <div className="absolute top-4 left-4 bg-red-500 text-white text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg z-10">
-                            {product.discount_percentage > 0 ? `${Math.round(product.discount_percentage)}% OFF` : `£${product.discount_amount} OFF`}
-                        </div>
-                    )}
+                    <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
+                        {product.final_price < product.price && (
+                            <span className="bg-red-500 text-white text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg w-max">
+                                {product.discount_percentage > 0 ? `${Math.round(product.discount_percentage)}% OFF` : `£${product.discount_amount} OFF`}
+                            </span>
+                        )}
+                        {new Date() - new Date(product.created_at) < 14 * 24 * 60 * 60 * 1000 && (
+                            <span className="bg-emerald-500 text-white text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg w-max animate-pulse">
+                                NEW
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 {/* Content */}
