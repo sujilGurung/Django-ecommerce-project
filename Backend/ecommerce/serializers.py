@@ -13,6 +13,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class ProductSerializer(serializers.ModelSerializer):
     Category = CategorySerializer(read_only=True)
+    final_price = serializers.ReadOnlyField()
     class Meta:
         model = Product
         fields = '__all__'
@@ -20,6 +21,7 @@ class ProductSerializer(serializers.ModelSerializer):
 class CartItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
     product_price = serializers.DecimalField(source='product.price', max_digits=10, decimal_places=2, read_only=True)
+    product_final_price = serializers.DecimalField(source='product.final_price', max_digits=10, decimal_places=2, read_only=True)
     product_image = serializers.ImageField(source='product.image', read_only=True)
 
     class Meta:

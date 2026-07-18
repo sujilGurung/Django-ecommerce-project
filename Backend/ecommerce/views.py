@@ -101,7 +101,7 @@ def create_order(request):
         if not cart or not cart.items.exists():
             return Response({"message": "Cart is empty"}, status=400)
 
-        total = sum([item.product.price * item.quantity for item in cart.items.all()])
+        total = sum([item.product.final_price * item.quantity for item in cart.items.all()])
 
         # Create the Order
         order = Order.objects.create(
@@ -119,7 +119,7 @@ def create_order(request):
                 order=order,
                 product=item.product,
                 quantity=item.quantity,
-                price=item.product.price
+                price=item.product.final_price
             )
 
         # Clear the cart (delete cart items)

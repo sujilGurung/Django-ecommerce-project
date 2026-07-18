@@ -53,9 +53,22 @@ function CartPage() {
                                             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                                                 {item.product_name}
                                             </h2>
-                                            <p className="text-indigo-600 dark:text-indigo-400 font-extrabold mt-1">
-                                                £{item.product_price}
-                                            </p>
+                                            <div className="mt-1 flex items-baseline gap-2 justify-center sm:justify-start">
+                                                {item.product_final_price < item.product_price ? (
+                                                    <>
+                                                        <span className="text-indigo-600 dark:text-indigo-400 font-extrabold">
+                                                            £{item.product_final_price}
+                                                        </span>
+                                                        <span className="text-sm font-medium text-zinc-400 line-through">
+                                                            £{item.product_price}
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <span className="text-indigo-600 dark:text-indigo-400 font-extrabold">
+                                                        £{item.product_price}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 

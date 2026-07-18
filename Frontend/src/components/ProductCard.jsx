@@ -13,6 +13,11 @@ function ProductCard({ product }) {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    {product.final_price < product.price && (
+                        <div className="absolute top-4 left-4 bg-red-500 text-white text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg z-10">
+                            {product.discount_percentage > 0 ? `${Math.round(product.discount_percentage)}% OFF` : `£${product.discount_amount} OFF`}
+                        </div>
+                    )}
                 </div>
 
                 {/* Content */}
@@ -27,9 +32,22 @@ function ProductCard({ product }) {
                     </div>
 
                     <div className="mt-4 flex items-center justify-between">
-                        <span className="text-xl font-extrabold text-zinc-900 dark:text-white">
-                            £{product.price}
-                        </span>
+                        <div className="flex flex-col">
+                            {product.final_price < product.price ? (
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                                        £{product.final_price}
+                                    </span>
+                                    <span className="text-sm font-medium text-zinc-400 line-through">
+                                        £{product.price}
+                                    </span>
+                                </div>
+                            ) : (
+                                <span className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                                    £{product.price}
+                                </span>
+                            )}
+                        </div>
                         <span className="text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full group-hover:bg-indigo-600 group-hover:text-white dark:group-hover:bg-indigo-500 transition-all duration-300">
                             View Details
                         </span>

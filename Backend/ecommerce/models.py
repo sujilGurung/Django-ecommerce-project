@@ -16,7 +16,18 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     image = models.ImageField(upload_to='product_images/', blank=True, null=True)
+    discount_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text="Discount in percentage (e.g., 20.00 for 20% off)")
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Flat discount amount (e.g., 100.00 for £100 off)")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def final_price(self):
+        price = self.price
+        if self.discount_percentage > 0:
+            price = price - (price * (self.discount_percentage / 100))
+        if self.discount_amount > 0:
+            price = price - self.discount_amount
+        return max(price, 0)
 
     def __str__(self):
         return self.name
@@ -76,5 +87,5 @@ class CartItem(models.Model):
     
     @property
     def subtotal(self):
-        return self.quantity * self.product.price
+        return self.quantity * self.product.final_price
     

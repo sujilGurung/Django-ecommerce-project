@@ -98,12 +98,17 @@ function ProductDetail() {
 
                 <div className="flex flex-col md:flex-row gap-12 items-start">
                     {/* Image Container */}
-                    <div className="w-full md:w-1/2 aspect-square rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 shadow-md">
+                    <div className="relative w-full md:w-1/2 aspect-square rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 shadow-md">
                         <img
                             src={`${product.image}`}
                             alt={product.name}
                             className="w-full h-full object-cover"
                         />
+                        {product.final_price < product.price && (
+                            <div className="absolute top-6 left-6 bg-red-500 text-white text-sm font-black uppercase tracking-wider px-4 py-2 rounded-full shadow-lg z-10">
+                                {product.discount_percentage > 0 ? `${Math.round(product.discount_percentage)}% OFF` : `£${product.discount_amount} OFF`}
+                            </div>
+                        )}
                     </div>
 
                     {/* Details Info */}
@@ -116,9 +121,22 @@ function ProductDetail() {
                         <h1 className="text-3xl md:text-4xl font-extrabold text-zinc-900 dark:text-white mt-4 tracking-tight">
                             {product.name}
                         </h1>
-                        <p className="text-2xl font-black text-zinc-950 dark:text-zinc-50 mt-3">
-                            £{product.price}
-                        </p>
+                        <div className="flex items-baseline gap-3 mt-3">
+                            {product.final_price < product.price ? (
+                                <>
+                                    <p className="text-3xl font-black text-zinc-900 dark:text-white">
+                                        £{product.final_price}
+                                    </p>
+                                    <p className="text-xl font-medium text-zinc-400 line-through">
+                                        £{product.price}
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="text-3xl font-black text-zinc-950 dark:text-zinc-50">
+                                    £{product.price}
+                                </p>
+                            )}
+                        </div>
                         
                         <hr className="my-6 border-zinc-200/60 dark:border-zinc-800/60" />
 
