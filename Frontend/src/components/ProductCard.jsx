@@ -22,7 +22,7 @@ function ProductCard({ product }) {
                             {product.name}
                         </h2>
                         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
-                            {product.description || "Premium quality crafted product."}
+                            {product.description || "Premium quality crafted apparel."}
                         </p>
                     </div>
 

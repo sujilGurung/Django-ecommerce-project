@@ -8,21 +8,28 @@ function CartPage() {
     return (
         <div className="pt-32 pb-16 min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100 transition-colors duration-300 px-6">
             <div className="max-w-4xl mx-auto">
-                <header className="mb-10 text-center sm:text-left">
+                <header className="mb-10">
                     <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl flex items-center gap-3 justify-center sm:justify-start">
-                        <span>🛒</span> Your Cart
+                        <svg className="w-8 h-8 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        Your Cart
                     </h1>
                 </header>
 
                 {cartItems.length === 0 ? (
                     <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm">
-                        <span className="text-5xl">🛍️</span>
-                        <h2 className="text-xl font-bold mt-4">Your cart is empty</h2>
+                        <svg className="w-16 h-16 mx-auto text-zinc-400 dark:text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                        <h2 className="text-xl font-bold mt-4 text-zinc-900 dark:text-white">Your cart is empty</h2>
                         <p className="text-zinc-500 dark:text-zinc-400 mt-2 max-w-sm mx-auto">
-                            Fill it with premium products from our collection.
+                            Fill it with premium clothing from our collection.
                         </p>
-                        <Link to="/" className="inline-block mt-6 bg-indigo-600 dark:bg-indigo-500 text-white px-6 py-3 rounded-2xl font-semibold shadow hover:bg-indigo-700 dark:hover:bg-indigo-600 transition">
-                            Explore Shop
+                        <Link to="/" className="inline-block mt-6 bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 px-6 py-3 rounded-2xl font-semibold shadow hover:bg-zinc-800 dark:hover:bg-zinc-100 transition">
+                            Explore Collection
                         </Link>
                     </div>
                 ) : (
@@ -93,7 +100,7 @@ function CartPage() {
                             </div>
                             <Link
                                 to="/checkout"
-                                className="w-full sm:w-auto bg-indigo-600 dark:bg-indigo-500 text-white px-8 py-4 rounded-2xl hover:bg-indigo-700 dark:hover:bg-indigo-600 transition shadow-md hover:shadow-lg font-bold flex items-center justify-center gap-2"
+                                className="w-full sm:w-auto bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 px-8 py-4 rounded-2xl hover:bg-zinc-800 dark:hover:bg-zinc-100 transition shadow-md hover:shadow-lg font-bold flex items-center justify-center gap-2"
                             >
                                 Proceed to Checkout &rarr;
                             </Link>

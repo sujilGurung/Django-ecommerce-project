@@ -81,7 +81,7 @@ export const CartProvider = ({children}) => {
 
     return (
         <CartContext.Provider
-            value={{ cartItems, total, addtocart, removeFromCart, updateQuantity, clearCart }}
+            value={{ cartItems, total, addtocart, removeFromCart, updateQuantity, clearCart, fetchCart }}
         >
             {children}
         </CartContext.Provider>

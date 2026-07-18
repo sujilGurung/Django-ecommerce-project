@@ -4,7 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import { clearToken, getAccessToken } from "../utils/auth";
 
 function Navbar() {
-  const { cartItems } = useCart();
+  const { cartItems, clearCart } = useCart();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -13,15 +13,15 @@ function Navbar() {
 
   const handleLogout = () => {
     clearToken();
+    clearCart();
     navigate("/login");
   };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-md bg-white/70 dark:bg-zinc-950/70 border-b border-zinc-200/40 dark:border-zinc-800/40 transition-colors duration-300">
-      {/* Logo */}
-      <Link to="/" className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-90 transition-opacity">
-        <span className="text-2xl">🛍️</span>
-        <span>PremiumShop</span>
+      {/* Brand Logo */}
+      <Link to="/" className="flex items-center hover:opacity-90 transition-opacity">
+        <img src="/logo.png" alt="Vista" className="h-16 w-16 rounded-full object-cover dark:invert transition-all duration-300" />
       </Link>
 
       {/* Navigation / Actions */}
@@ -52,7 +52,7 @@ function Navbar() {
               <Link to="/login" className="text-sm font-semibold text-zinc-600 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 transition-colors duration-200">
                 Login
               </Link>
-              <Link to="/signup" className="text-sm font-semibold bg-indigo-600 text-white px-4 py-2 rounded-xl hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 shadow-sm transition-all duration-200">
+              <Link to="/signup" className="text-sm font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 px-4 py-2 rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-100 shadow-sm transition-all duration-200">
                 Signup
               </Link>
             </div>
