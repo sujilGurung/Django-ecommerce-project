@@ -6,7 +6,8 @@ import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import PrivateRouter from "./components/privaterouter";
 import Login from "./pages/login";
-import Signup from "./pages/signup";  
+import Signup from "./pages/signup";
+import OrderHistory from "./pages/OrderHistory";
 
 function App() {
   return (
@@ -18,7 +19,8 @@ function App() {
          <Route path="/cart" element={<CartPage />} />
          <Route element={<PrivateRouter />}>
           <Route path="/checkout" element={<CheckoutPage />} />
-        </Route>
+          <Route path="/orders" element={<OrderHistory />} />
+         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Routes>

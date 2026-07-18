@@ -13,7 +13,7 @@ from rest_framework import status
 from .models import Category, Product, Cart, CartItem, Order, OrderItem
 # pyrefly: ignore [missing-import]
 from django.contrib.auth.models import User
-from .serializers import CategorySerializer, ProductSerializer, CartItemSerializer, CartSerializer
+from .serializers import CategorySerializer, ProductSerializer, CartItemSerializer, CartSerializer, OrderSerializer
 
 @api_view(["GET"])
 def get_products(request):
@@ -138,3 +138,11 @@ def register_view(request):
         user = serializer.save()
         return Response({"message": "User Created Successfully", "user": UserSerializer(user).data}, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_orders(request):
+    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    serializer = OrderSerializer(orders, many=True)
+    return Response(serializer.data)

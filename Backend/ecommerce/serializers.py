@@ -2,7 +2,7 @@
 from dataclasses import field
 # pyrefly: ignore [missing-import]
 from rest_framework import serializers
-from .models import Category, Product, CartItem, Cart
+from .models import Category, Product, CartItem, Cart, Order, OrderItem
 # pyrefly: ignore [missing-import]
 from django.contrib.auth.models import User
 
@@ -61,3 +61,19 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 
+class OrderItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    product_price = serializers.DecimalField(source='product.price', max_digits=10, decimal_places=2, read_only=True)
+    product_image = serializers.ImageField(source='product.image', read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = ['id', 'product', 'product_name', 'product_price', 'product_image', 'quantity', 'price']
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = ['id', 'name', 'address', 'phone', 'payment_method', 'created_at', 'total_price', 'items']
