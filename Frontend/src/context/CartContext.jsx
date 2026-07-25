@@ -26,19 +26,26 @@ export const CartProvider = ({children}) => {
         }
     }, []);
 
-    //Add product to Cart
-    const addtocart = async (productId) => {
+    //Add product to Cart with color & size
+    const addtocart = async (productId, color = "", size = "") => {
         try {
-            await authFetch(`${BASEURL}/api/cart/add/`, {
+            const res = await authFetch(`${BASEURL}/api/cart/add/`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ product_id: productId }),
+                body: JSON.stringify({ product_id: productId, color, size }),
             });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Unable to add product to cart.");
+                return false;
+            }
             fetchCart();
+            return true;
         } catch (error) {
             console.error("error adding to cart:", error);
+            return false;
         }
     };
 
@@ -61,21 +68,25 @@ export const CartProvider = ({children}) => {
     //Quantity Update to cart
     const updateQuantity = async (itemId, quantity) => {
         try {
-            await authFetch(`${BASEURL}/api/cart/update/`, {
+            const res = await authFetch(`${BASEURL}/api/cart/update/`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({ item_id: itemId, quantity }),
             });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Unable to update quantity.");
+            }
             fetchCart();
         } catch (error) {
             console.error("error updating quantity:", error);
         }
     }
 
-    const clearCart =() => {
-        setCartItems ([]);
+    const clearCart = () => {
+        setCartItems([]);
         setTotal(0);
     }
 

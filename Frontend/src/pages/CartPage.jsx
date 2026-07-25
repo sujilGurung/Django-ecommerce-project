@@ -53,6 +53,13 @@ function CartPage() {
                                             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                                                 {item.product_name}
                                             </h2>
+                                            {(item.color || item.size) && (
+                                                <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">
+                                                    {item.color && <span>Color: {item.color}</span>}
+                                                    {item.color && item.size && <span className="mx-1.5">•</span>}
+                                                    {item.size && <span>Size: {item.size}</span>}
+                                                </div>
+                                            )}
                                             <div className="mt-1 flex items-baseline gap-2 justify-center sm:justify-start">
                                                 {item.product_final_price < item.product_price ? (
                                                     <>

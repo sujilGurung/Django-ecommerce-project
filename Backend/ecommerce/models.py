@@ -23,6 +23,8 @@ class Product(models.Model):
     @property
     def final_price(self):
         price = self.price
+        if price is None:
+            return 0
         if self.discount_percentage > 0:
             price = price - (price * (self.discount_percentage / 100))
         if self.discount_amount > 0:
@@ -31,7 +33,21 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
-    
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(Product, related_name='variants', on_delete=models.CASCADE)
+    color = models.CharField(max_length=50, blank=True, default='')
+    size = models.CharField(max_length=50, blank=True, default='')
+    stock = models.PositiveIntegerField(default=0)
+    low_stock_threshold = models.PositiveIntegerField(default=3, help_text="Alert admin if stock is below or equal to this count")
+
+    class Meta:
+        unique_together = ('product', 'color', 'size')
+
+    def __str__(self):
+        variant_str = f"{self.color} / {self.size}".strip(" /")
+        return f"{self.product.name} ({variant_str if variant_str else 'Default'}) - Stock: {self.stock}"
+
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     address = models.CharField(max_length=255, blank=True)
@@ -60,11 +76,14 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order=models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE)
     product=models.ForeignKey(Product, on_delete=models.CASCADE)
+    color=models.CharField(max_length=50, blank=True, null=True)
+    size=models.CharField(max_length=50, blank=True, null=True)
     quantity=models.PositiveIntegerField(default=1)
     price=models.DecimalField(max_digits=10, decimal_places=2)
 
     def __str__(self):
-        return f"{self.quantity} x {self.product.name}"
+        variant_str = f"{self.color}/{self.size}" if (self.color or self.size) else ""
+        return f"{self.quantity} x {self.product.name} {variant_str}"
 
 class Cart(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
@@ -80,10 +99,13 @@ class Cart(models.Model):
 class CartItem(models.Model):
     cart=models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
     product=models.ForeignKey(Product, on_delete=models.CASCADE)
+    color=models.CharField(max_length=50, blank=True, null=True)
+    size=models.CharField(max_length=50, blank=True, null=True)
     quantity=models.PositiveIntegerField(default=1)
 
     def __str__(self):
-        return f"{self.quantity} * {self.product.name}"
+        variant_str = f"{self.color}/{self.size}" if (self.color or self.size) else ""
+        return f"{self.quantity} * {self.product.name} {variant_str}"
     
     @property
     def subtotal(self):

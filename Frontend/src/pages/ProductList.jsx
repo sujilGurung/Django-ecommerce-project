@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
+import OfferSlider from "../components/OfferSlider";
 
 function ProductList() {
     const [products, setProducts] = useState([]);
@@ -99,8 +100,20 @@ function ProductList() {
                     </div>
                 </header>
 
+                {/* Offer Slideshow Banner */}
+                <div className="mb-12">
+                    <OfferSlider onSelectCategory={(catName) => {
+                        setSelectedCategory(catName);
+                        // Smoothly scroll down to the shop section
+                        const shopSection = document.getElementById("shop-section");
+                        if (shopSection) {
+                            shopSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }
+                    }} />
+                </div>
+
                 {/* Category Filters */}
-                <div className="mb-12 overflow-x-auto pb-4 scrollbar-hide">
+                <div id="shop-section" className="mb-12 overflow-x-auto pb-4 scrollbar-hide scroll-mt-28">
                     <div className="flex gap-3">
                         <button
                             onClick={() => setSelectedCategory("")}

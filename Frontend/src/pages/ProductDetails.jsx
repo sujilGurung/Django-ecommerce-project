@@ -9,6 +9,11 @@ function ProductDetail() {
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    
+    // Variant Selection State
+    const [selectedColor, setSelectedColor] = useState("");
+    const [selectedSize, setSelectedSize] = useState("");
+    
     const { addtocart } = useCart();
     const navigate = useNavigate();
 
@@ -23,6 +28,12 @@ function ProductDetail() {
             })
             .then((data) => {
                 setProduct(data);
+                if (data.variants && data.variants.length > 0) {
+                    // Set default selections from first available in-stock variant if possible
+                    const inStockVariant = data.variants.find(v => v.stock > 0) || data.variants[0];
+                    setSelectedColor(inStockVariant.color);
+                    setSelectedSize(inStockVariant.size);
+                }
                 setLoading(false);
             })
             .catch((error) => {
@@ -74,12 +85,41 @@ function ProductDetail() {
         );
     }
 
+    // Process variant lists
+    const variants = product.variants || [];
+    const hasVariants = variants.length > 0;
+
+    const availableColors = Array.from(new Set(variants.map(v => v.color).filter(Boolean)));
+    const availableSizes = Array.from(new Set(variants.map(v => v.size).filter(Boolean)));
+
+    // Find currently active variant matching both color and size
+    const currentVariant = variants.find(v => v.color === selectedColor && v.size === selectedSize);
+    
+    // Inventory calculation logic
+    let isOutOfStock = false;
+    let isLowStock = false;
+    let stockCount = 0;
+
+    if (hasVariants) {
+        if (!currentVariant) {
+            isOutOfStock = true;
+        } else {
+            stockCount = currentVariant.stock;
+            if (stockCount <= 0) {
+                isOutOfStock = true;
+            } else if (stockCount <= currentVariant.low_stock_threshold) {
+                isLowStock = true;
+            }
+        }
+    }
+
     const handleAddToCart = () => {
         if (!getAccessToken()) {
             navigate("/login");
             return;
         }
-        addtocart(product.id);
+        if (isOutOfStock) return;
+        addtocart(product.id, selectedColor, selectedSize);
     };
 
     return (
@@ -121,6 +161,8 @@ function ProductDetail() {
                         <h1 className="text-3xl md:text-4xl font-extrabold text-zinc-900 dark:text-white mt-4 tracking-tight">
                             {product.name}
                         </h1>
+
+                        {/* Price Display */}
                         <div className="flex items-baseline gap-3 mt-3">
                             {product.final_price < product.price ? (
                                 <>
@@ -140,19 +182,109 @@ function ProductDetail() {
                         
                         <hr className="my-6 border-zinc-200/60 dark:border-zinc-800/60" />
 
+                        {/* Description */}
                         <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed text-base">
                             {product.description || "Crafted to perfection with premium selection materials. This modern garment features custom-woven threads and a tailored fit for long-lasting comfort and high-fashion style."}
                         </p>
 
+                        {/* Variant Selectors (Color & Size) */}
+                        {hasVariants && (
+                            <div className="mt-6 space-y-6">
+                                {/* Color Selector */}
+                                {availableColors.length > 0 && (
+                                    <div>
+                                        <label className="block text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
+                                            Color: <span className="text-zinc-900 dark:text-white font-bold">{selectedColor}</span>
+                                        </label>
+                                        <div className="flex flex-wrap gap-2.5">
+                                            {availableColors.map((color) => {
+                                                const isSelected = color === selectedColor;
+                                                return (
+                                                    <button
+                                                        key={color}
+                                                        type="button"
+                                                        onClick={() => setSelectedColor(color)}
+                                                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
+                                                            isSelected
+                                                                ? "bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white shadow-md scale-105"
+                                                                : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+                                                        }`}
+                                                    >
+                                                        {color}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Size Selector */}
+                                {availableSizes.length > 0 && (
+                                    <div>
+                                        <label className="block text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
+                                            Size: <span className="text-zinc-900 dark:text-white font-bold">{selectedSize}</span>
+                                        </label>
+                                        <div className="flex flex-wrap gap-2.5">
+                                            {availableSizes.map((size) => {
+                                                const isSelected = size === selectedSize;
+                                                return (
+                                                    <button
+                                                        key={size}
+                                                        type="button"
+                                                        onClick={() => setSelectedSize(size)}
+                                                        className={`w-11 h-11 rounded-xl text-xs font-bold transition-all border flex items-center justify-center ${
+                                                            isSelected
+                                                                ? "bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white shadow-md scale-105"
+                                                                : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+                                                        }`}
+                                                    >
+                                                        {size}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Stock Inventory Status Indicator */}
+                        {hasVariants && (
+                            <div className="mt-6">
+                                {isOutOfStock ? (
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800/40">
+                                        <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                                        <span>Out of Stock — Unavailable for order</span>
+                                    </div>
+                                ) : isLowStock ? (
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40">
+                                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                        <span>Only {stockCount} items left in stock — Order soon!</span>
+                                    </div>
+                                ) : (
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                                        <span>In Stock ({stockCount} available)</span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Add to Cart Button */}
                         <div className="mt-8 flex flex-col sm:flex-row gap-4">
                             <button
                                 onClick={handleAddToCart}
-                                className="w-full sm:w-auto bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 px-8 py-4 rounded-2xl hover:bg-zinc-800 dark:hover:bg-zinc-100 transition shadow-md hover:shadow-lg font-bold flex items-center justify-center gap-2 cursor-pointer"
+                                disabled={isOutOfStock}
+                                className={`w-full sm:w-auto px-8 py-4 rounded-2xl transition shadow-md font-bold flex items-center justify-center gap-2 cursor-pointer ${
+                                    isOutOfStock
+                                        ? "bg-zinc-300 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-600 cursor-not-allowed shadow-none"
+                                        : "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 hover:shadow-lg active:scale-95"
+                                }`}
                             >
                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                                 </svg>
-                                Add to Cart
+                                {isOutOfStock ? "Out of Stock" : "Add to Cart"}
                             </button>
                         </div>
                     </div>

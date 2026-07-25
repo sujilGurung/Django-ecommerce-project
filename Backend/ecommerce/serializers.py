@@ -2,7 +2,7 @@
 from dataclasses import field
 # pyrefly: ignore [missing-import]
 from rest_framework import serializers
-from .models import Category, Product, CartItem, Cart, Order, OrderItem
+from .models import Category, Product, ProductVariant, CartItem, Cart, Order, OrderItem
 # pyrefly: ignore [missing-import]
 from django.contrib.auth.models import User
 
@@ -11,9 +11,16 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = '__all__'
 
+class ProductVariantSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductVariant
+        fields = ['id', 'color', 'size', 'stock', 'low_stock_threshold']
+
 class ProductSerializer(serializers.ModelSerializer):
     Category = CategorySerializer(read_only=True)
     final_price = serializers.ReadOnlyField()
+    variants = ProductVariantSerializer(many=True, read_only=True)
+
     class Meta:
         model = Product
         fields = '__all__'
@@ -25,22 +32,21 @@ class CartItemSerializer(serializers.ModelSerializer):
     product_image = serializers.ImageField(source='product.image', read_only=True)
 
     class Meta:
-        model=CartItem
+        model = CartItem
         fields = '__all__'
 
 class CartSerializer(serializers.ModelSerializer):
-    items=CartItemSerializer(many=True, read_only=True)
-    total=serializers.ReadOnlyField()
+    items = CartItemSerializer(many=True, read_only=True)
+    total = serializers.ReadOnlyField()
 
     class Meta:
         model = Cart
         fields = '__all__'
 
-
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id','username','email']
+        fields = ['id', 'username', 'email']
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -48,7 +54,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id','username','email','password','password2']
+        fields = ['id', 'username', 'email', 'password', 'password2']
 
     def validate(self, data):
         if data['password'] != data['password2']:
@@ -56,12 +62,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        username= validated_data['username']
+        username = validated_data['username']
         email = validated_data['email']
         password = validated_data['password']
-        user=User.objects.create_user(username=username,email=email,password=password)
+        user = User.objects.create_user(username=username, email=email, password=password)
         return user
-
 
 class OrderItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
@@ -70,8 +75,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ['id', 'product', 'product_name', 'product_price', 'product_image', 'quantity', 'price']
-
+        fields = ['id', 'product', 'product_name', 'product_price', 'product_image', 'color', 'size', 'quantity', 'price']
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)

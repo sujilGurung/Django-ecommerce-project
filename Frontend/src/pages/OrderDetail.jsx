@@ -109,6 +109,11 @@ function OrderDetail() {
                                             </Link>
                                             <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                                                 Qty: {item.quantity}
+                                                {(item.color || item.size) && (
+                                                    <span className="ml-2 font-medium text-zinc-400 dark:text-zinc-500">
+                                                        ({[item.color, item.size].filter(Boolean).join(" / ")})
+                                                    </span>
+                                                )}
                                             </p>
                                         </div>
                                         <p className="text-base font-bold text-zinc-900 dark:text-white flex-shrink-0">
